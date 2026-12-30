@@ -24,3 +24,17 @@ jobs:
           cache: maven
       - name: Build et tests
         run: mvn -B -ntp clean verify
+      - name: Résumé des tests
+        if: always()
+        shell: bash
+        run: |
+          echo "## Résultats des tests" >> "$GITHUB_STEP_SUMMARY"
+          if compgen -G 'target/surefire-reports/*.txt' > /dev/null; then
+            grep -h 'Tests run:' target/surefire-reports/*.txt >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Conserver les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-tests
+          path: target/surefire-reports/
