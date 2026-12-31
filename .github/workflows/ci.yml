@@ -73,3 +73,20 @@ jobs:
           name: couverture
           path: target/site/jacoco/
           if-no-files-found: error
+
+  deploy-recette:
+    needs: package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: recette
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Récupérer le JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: app
+      - name: Lancer l’application
+        run: java -jar roombook-api-1.0.0-SNAPSHOT.jar
