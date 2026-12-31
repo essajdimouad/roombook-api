@@ -12,7 +12,13 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Build (${{ matrix.os }}, Java ${{ matrix.java }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        java: ["17", "21"]
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
@@ -20,7 +26,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: ${{ matrix.java }}
           cache: maven
       - name: Build et tests
         run: mvn -B -ntp clean verify
@@ -36,5 +42,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rapports-tests
+          name: rapports-${{ matrix.os }}-java${{ matrix.java }}
           path: target/surefire-reports/
